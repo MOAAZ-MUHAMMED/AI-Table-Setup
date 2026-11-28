@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول المهام الأسبوعي</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffc93c" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    .page-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 120px;
+    }
+
+    .title-banner {
+      background: var(--c-card-bg);
+      border: var(--border-width) solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-hard);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .title-banner h1 {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--c-text);
+      margin-bottom: 8px;
+    }
+
+    .title-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--c-purple);
+      color: #ffffff;
+      border: 2.5px solid #000;
+      border-radius: 999px;
+      padding: 4px 18px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 3px 3px 0px #000;
+    }
+
+    .progress-section {
+      margin-bottom: 24px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .task-check-box {
+      width: 28px;
+      height: 28px;
+      border: 2.5px solid #000;
+      border-radius: 8px;
+      background: var(--c-card-bg);
+      color: var(--c-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px #000;
+      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 900;
+      transition: all 0.1s;
+    }
+
+    .task-check-box.checked {
+      background: var(--c-green);
+      color: #000;
+    }
+
+    .task-check-box.locked-btn {
+      background: var(--c-disabled-bg);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .task-time-pill {
+      background: var(--c-yellow-light);
+      color: var(--c-text);
+      border: 2px solid #000;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 1.5px 1.5px 0px #000;
+    }
+
+    .task-delete-btn {
+      background: var(--c-pink);
+      color: #fff;
+      border: 2px solid #000;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      box-shadow: 2px 2px 0px #000;
+      transition: all 0.1s;
+    }
+
+    .day-icon-circle {
+      width: 38px;
+      height: 38px;
+      border: 2.5px solid #000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 2px 2px 0px #000;
+      color: #000;
+    }
+
+    .quick-slots-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--c-card-bg);
+      padding: 8px 12px;
+      border-top: 2px dashed #000;
+      font-size: 12px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
+    /* تايمر التركيز الكرتوني للكبار (Pomodoro Focus) */
+    .focus-timer-banner {
+      background: var(--c-blue-light);
+      border: 3px solid #000;
+      border-radius: var(--border-radius-sm);
+      box-shadow: var(--shadow-hard-sm);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #000;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نافذة الاحتفال "خلصنا يا بطل 🏆" المنبثقة -->
+  <div class="celebration-overlay" id="celebrationOverlay" onclick="closeCelebration()">
+    <div class="celebration-popup" onclick="event.stopPropagation()">
+      <div class="celebration-icon">🏆✨</div>
+      <h2 style="font-size:26px; font-weight:900; margin-bottom:6px; color:#000;">خلصنا يا بطل! عاش يا وحش 🔥</h2>
+      <p style="font-size:15px; font-weight:800; color:#222; margin-bottom:16px;">
+        قفلت كل مهام النهاردة 100%! شريط التقدم بيلمع والـ Streak زاد 🚀
+      </p>
+      <div style="display:flex; gap:10px;">
+        <button class="neo-btn neo-btn-white" style="flex:1;" onclick="closeCelebration()">
+          عاش 💪
+        </button>
+        <button class="neo-btn neo-btn-yellow" id="popupPrideBtn" style="flex:1;" onclick="openPrideModal(); closeCelebration();">
+          🎖️ كارت الفخر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- خلفية شريط المتصدرين الجانبي -->
+  <div class="leaderboard-drawer-overlay" id="leaderboardDrawerOverlay" onclick="closeLeaderboardDrawer()"></div>
+
+  <!-- لوحة المتصدرين الجانبية الحقيقية من Firestore -->
+  <div class="leaderboard-drawer" id="leaderboardDrawer">
+    <div class="leaderboard-drawer-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:26px;">👑</span>
+        <div>
+          <h3 style="font-size:18px; font-weight:900; margin:0; color:var(--c-text);">لوحة المتصدرين</h3>
+          <span style="font-size:11px; color:var(--c-text-muted); font-weight:800;">إحصائيات حقيقية من قاعدة البيانات 🔥</span>
+        </div>
+      </div>
+      <button class="neo-btn neo-btn-white" style="padding:4px 10px; font-size:12px;" onclick="closeLeaderboardDrawer()">✕</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="font-size:12px; font-weight:800; color:var(--c-text-muted);">المشتركون الفعليون:</span>
+      <button class="neo-btn neo-btn-yellow" style="padding:4px 8px; font-size:11px;" onclick="loadRealLeaderboard()">🔄 تحديث</button>
+    </div>
+
+    <div id="leaderboardList" style="flex:1;">
+      <div style="text-align:center; padding:20px; font-size:13px; font-weight:800;">جاري تحميل المشتركين... ⏳</div>
+    </div>
+  </div>
+
+  <!-- شريط الملاحة العلوي -->
+  <header class="neo-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a href="home.html" class="neo-btn neo-btn-white" style="padding: 7px 14px; font-size:13px;">
+        🏠 الرئيسية
+      </a>
+      <span class="neo-tag-label" id="userGreeting">👤 مرحباً بك</span>
+    </div>
+    
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="neo-btn neo-btn-white" id="themeToggleBtn" style="padding: 7px 10px; font-size:13px;" onclick="toggleDarkTheme()">
+        🌙 دارك
+      </button>
+
+      <button class="neo-btn neo-btn-yellow" style="padding: 7px 12px; font-size:13px;" onclick="openLeaderboardDrawer()">
+        👑 المتصدرين
+      </button>
+
+      <button class="neo-btn neo-btn-purple" style="padding: 7px 12px; font-size:13px;" onclick="openTrophiesModal()">
+        🏆 الجوائز
+      </button>
+
+      <button class="neo-btn neo-btn-green" id="pwaInstallBtn" style="padding: 7px 10px; font-size:13px;" onclick="triggerPwaInstall()">
+        📲 تطبيق
+      </button>
+
+      <button class="neo-btn neo-btn-pink" style="padding: 7px 12px; font-size:13px;" onclick="handleLogout()">
+        🚪 خروج
+      </button>
+    </div>
+  </header>
+
+  <div class="page-container" id="mainTopContainer">
+
+    <!-- لافتة العنوان النيوبروتالية -->
+    <div class="title-banner">
+      <div class="title-badge" id="currentDayBadge">اليوم: السبت</div>
+      <h1>جدول المهام اليومية والأسبوعية ⚡</h1>
+      <div class="neo-tag-label" style="background:var(--c-yellow-light); margin-top:6px;">
+        نظام المهام اليومية الصارم: ركّز على مهام اليوم واقفل الـ 100%! 🎯
+      </div>
+    </div>
+
+    <!-- شريط الـ Streak و الـ XP والرتبة الكرتونية 🔥 -->
+    <div class="streak-xp-banner">
+      <div class="streak-pill">
+        <span style="font-size:20px;">🔥</span>
+        <span>الـ Streak:</span>
+        <span id="streakCount" style="color:#d63031; font-size:18px;">1 يوم</span>
+      </div>
+
+      <div class="xp-rank-pill">
+        <span style="font-size:18px;">⚡</span>
+        <span id="xpPoints">50 XP</span>
+        <span class="neo-tag-label" id="userRankTitle" style="background:#fff; color:#000; font-size:11px; padding:2px 8px;">
+          رتبة: مبتدئ 🌱
+        </span>
+      </div>
+
+      <button class="neo-btn neo-btn-purple" id="weekendPrideBtn" style="padding:6px 14px; font-size:12px;" onclick="openPrideModal()">
+        🎖️ كارت الفخر الأسبوعي
+      </button>
+    </div>
+
+    <!-- تايمر التركيز العميق (Pomodoro للكبار) ⏱️ -->
+    <div class="focus-timer-banner">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:24px;">⏱️</span>
+        <div>
+          <span style="font-weight:900; font-size:14px; display:block;">جلسة تركيز عميق (25 دقيقة)</span>
+          <span style="font-size:11px; font-weight:700;">أنجز مهامك بدون أي تشتيت واكسب +25 XP!</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="timerDisplay" style="font-size:20px; font-weight:900; font-family:monospace; background:#fff; padding:4px 10px; border:2px solid #000; border-radius:8px;">25:00</span>
+        <button class="neo-btn neo-btn-white" id="timerStartBtn" style="padding:6px 14px; font-size:13px;" onclick="toggleFocusTimer()">▶ بدء الجلسة</button>
+      </div>
+    </div>
+
+    <!-- شريط التقدم اليومي فقط (تم نقل إجمالي الأسبوع) -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span>إنجاز اليوم الحالي 🎯: <b id="todayProgressText">0%</b></span>
+      </div>
+      <div class="neo-progress-container">
+        <div class="neo-progress-bar" id="progressBar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- بادج إجمالي الأسبوع والنجوم في مكانه المستقل -->
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+      <div class="neo-tag-label" style="background:var(--c-card-bg); padding:6px 14px; font-size:13px;">
+        🚀 إجمالي الأسبوع: <b id="weekProgressText">0% (0 من 0)</b>
+      </div>
+      <div class="neo-tag-label" style="background:var(--c-yellow-light); padding:6px 14px; font-size:13px;">
+        ⭐ مجموع النجوم: <b id="totalStarsBadge">0</b>
+      </div>
+    </div>
+
+    <!-- كروت الإحصائيات الأربعة الملونة الحقيقية -->
+    <div class="neo-stat-grid">
+      <div class="neo-stat-box" style="background: var(--c-green-light);">
+        <div class="stat-icon" style="background:#fff;">🐸</div>
+        <div class="stat-value" id="statCompleted">0</div>
+        <div class="stat-label">مهام مكتملة</div>
+      </div>
+
+      <div class="neo-stat-box" style="background: var(--c-purple-light); color:#fff;">
+        <div class="stat-icon" style="background:#fff; color:#000;">🧠</div>
+        <div class="stat-value" id="statRemaining">0</div>
+        <div class="stat-label" style="color:#000;">متبقية</div>
+      </div>
+
+      <div class="neo-stat-box" style="background: var(--c-pink-light);">
+        <div class="stat-icon" style="background:#fff;">💀</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">إجمالي المهام</div>
+      </div>
+
+      <div class="neo-stat-box" style="background: var(--c-yellow);">
+        <div class="stat-icon" style="background:#fff;">🔥</div>
+        <div class="stat-value" id="statRate">0%</div>
+        <div class="stat-label">معدل الإنجاز</div>
+      </div>
+    </div>
+
+    <!-- أزرار الإجراءات السريعة -->
+    <div class="action-bar">
+      <button class="neo-btn neo-btn-yellow" onclick="openAddModalForToday()">
+        ➕ إضافة مهمة لليوم
+      </button>
+      <button class="neo-btn neo-btn-purple" onclick="openAiChat()">
+        ⚡ رتّب مهامي بالمساعد
+      </button>
+      <button class="neo-btn neo-btn-blue" onclick="openLeaderboardDrawer()">
+        👑 المتصدرين الحقيقيين
+      </button>
+    </div>
+
+    <!-- قائمة أيام الأسبوع السبعة المنفصلة بالقواعد الصارمة -->
+    <div id="scheduleContainer"></div>
+
+  </div>
+
+  <!-- زر المساعد العائم -->
+  <button class="neo-ai-fab" onclick="openAiChat()">
+    <span>⚡ المساعد الذكي</span>
+  </button>
+
+  <!-- نافذة المساعد السفلية -->
+  <div class="neo-modal-overlay hidden" id="aiOverlay" onclick="closeAiChat(event)">
+    <div class="neo-ai-panel" id="aiPanel" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px solid #000; padding-bottom:12px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:24px;">⚡</span>
+          <div>
+            <h3 style="font-size:18px; font-weight:900;">منظّم المهام السريع</h3>
+            <span class="neo-tag-label" style="background:var(--c-green-light); font-size:11px;">مستعد للإضافة والتنظيم</span>
+          </div>
+        </div>
+        <button class="neo-btn neo-btn-white" style="padding:6px 14px; font-size:13px;" onclick="closeAiChatDirect()">✕ إغلاق</button>
+      </div>
+
+      <div id="chatMessages" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:10px 0; min-height:220px; max-height:360px;">
+        <div class="neo-bubble ai">
+          أهلاً بيك يا بطل! 🚀 أنا مساعدك السريع لتنظيم المهام.<br>
+          قولي أي طلب زي: <b>"عايز أذاكر ساعتين النهاردة"</b> أو <b>"حطلي ميتنج بكرة الساعة 3"</b> وسأنظمه في جدولك فوراً! 🎯
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <input type="text" class="neo-input" id="aiInput" placeholder="اكتب طلبك هنا لتنظيم جدولك..." onkeypress="handleAiEnter(event)" />
+        <button class="neo-btn neo-btn-yellow" id="aiSendBtn" onclick="sendAiMessage()">
+          إرسال 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال إضافة مهمة عادية واحدة -->
+  <div class="neo-modal-overlay hidden" id="addModal">
+    <div class="neo-modal-box">
+      <h3 style="font-size:20px; font-weight:900; margin-bottom:16px; border-bottom:2.5px solid #000; padding-bottom:8px;">
+        ➕ إضافة مهمة للجدول
+      </h3>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">اليوم في الجدول:</label>
+        <select class="neo-input" id="modalDaySelect">
+          <option value="السبت">السبت</option>
+          <option value="الأحد">الأحد</option>
+          <option value="الاثنين">الاثنين</option>
+          <option value="الثلاثاء">الثلاثاء</option>
+          <option value="الأربعاء">الأربعاء</option>
+          <option value="الخميس">الخميس</option>
+          <option value="الجمعة">الجمعة</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">عنوان المهمة:</label>
+        <input type="text" class="neo-input" id="modalTaskTitle" placeholder="مثلاً: مذاكرة، جيم، قراءة..." />
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-size:13px; font-weight:800; margin-bottom:6px;">الوقت (اختياري):</label>
+        <input type="time" class="neo-input" id="modalTaskTime" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="neo-btn neo-btn-white" onclick="closeAddModal()">إلغاء</button>
+        <button class="neo-btn neo-btn-green" onclick="confirmAddTask()">حفظ المهمة ✅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال التوليد السريع لعدد مهام معين -->
+  <div class="neo-modal-overlay hidden" id="quickSlotsModal">
+    <div class="neo-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px solid #000; padding-bottom:10px; margin-bottom:16px;">
+        <h3 style="font-size:20px; font-weight:900;" id="quickSlotsModalTitle">
+          ⚡ توليد مهام سريعة
+        </h3>
+        <button class="neo-btn neo-btn-white" style="padding:4px 10px; font-size:12px;" onclick="closeQuickSlotsModal()">✕</button>
+      </div>
+      <p style="font-size:13px; font-weight:800; color:var(--c-text-muted); margin-bottom:14px;">
+        اكتب مهامك في الخانات دي وادوس حفظ، وهيتسجلوا كلهم في ثانية! 📝
+      </p>
+      <div id="quickSlotsContainer" style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="neo-btn neo-btn-white" onclick="closeQuickSlotsModal()">إلغاء</button>
+        <button class="neo-btn neo-btn-yellow" onclick="saveQuickSlots()">حفظ الكل دفعة واحدة 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال "كارت الفخر 🎖️" الأسبوعي -->
+  <div class="neo-modal-overlay hidden" id="prideModal">
+    <div class="neo-modal-box" style="text-align:center;">
+      <h3 style="font-size:20px; font-weight:900; margin-bottom:12px;">🎖️ كارت الفخر الأسبوعي (ختام الأسبوع)</h3>
+      <p style="font-size:13px; font-weight:700; color:var(--c-text-muted); margin-bottom:16px;" id="prideModalDesc">
+        شهادة فخر كرتونية معتمدة بحصاد أسبوعك الكامل من السبت إلى الجمعة! 🌟
+      </p>
+
+      <div class="pride-card-wrapper" id="prideCaptureTarget">
+        <div class="pride-seal">🎖️</div>
+        <div class="neo-tag-label" style="background:var(--c-yellow); color:#000; font-size:13px; margin-bottom:8px;">
+          ⚡ شهادة إنجاز وفخر أسبوعية معتمدة ⚡
+        </div>
+        <h2 id="prideCardUserName" style="font-size:24px; font-weight:900; margin-bottom:6px; color:#000;">
+          البطل 👑
+        </h2>
+        <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+          <span class="neo-tag-label" id="prideCardStreak" style="background:#fff; color:#000;">🔥 1 يوم ستريك</span>
+          <span class="neo-tag-label" id="prideCardRank" style="background:var(--c-purple); color:#fff;">رتبة: مبتدئ 🌱</span>
+          <span class="neo-tag-label" id="prideCardRate" style="background:var(--c-green-light); color:#000;">0% إنجاز</span>
+        </div>
+        <div style="background:#fff; color:#000; border:3px solid #000; border-radius:14px; padding:12px; margin-bottom:12px; text-align:right;">
+          <div style="font-size:12px; font-weight:900; margin-bottom:6px; border-bottom:2px dashed #000; padding-bottom:4px;">
+            📌 سجل المهام التي تم إنجازها في الأسبوع:
+          </div>
+          <div id="prideCardTaskList" style="font-size:12px; font-weight:800; display:flex; flex-direction:column; gap:5px;"></div>
+        </div>
+        <div style="font-size:11px; font-weight:900; color:#333; margin-top:6px;">
+          📅 صدرت عن: تطبيق جدول المهام الأسبوعي ✨
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+        <button class="neo-btn neo-btn-white" onclick="closePrideModal()">إلغاء</button>
+        <button class="neo-btn neo-btn-yellow" id="downloadPrideBtn" onclick="downloadPrideImage()">
+          📥 تحميل كارت الفخر الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال خزانة الجوائز والاستيكرات والكؤوس 🏆 -->
+  <div class="neo-modal-overlay hidden" id="trophiesModal">
+    <div class="neo-modal-box" style="max-width:580px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #000; padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="font-size:20px; font-weight:900;">🏆 خزانة الجوائز والاستيكرات</h3>
+        <button class="neo-btn neo-btn-white" style="padding:4px 10px; font-size:12px;" onclick="closeTrophiesModal()">✕</button>
+      </div>
+      <p style="font-size:13px; font-weight:800; color:var(--c-text-muted); margin-bottom:12px;">
+        خلص كل مهام اليوم 100% عشان تفتح استيكر اليوم المبهر! ولما تجمع الـ 7 أيام هتاخد كأس البطولة الأعظم! 🌟
+      </p>
+
+      <div class="trophies-grid" id="stickersGrid"></div>
+
+      <div class="weekly-cup-box" id="weeklyCupBox">
+        <!-- كأس حقيقي مرسوم بالـ SVG بأسلوب النيوبروتاليزم -->
+        <div class="cup-big-icon" id="weeklyCupIcon">
+          <svg viewBox="0 0 100 100" width="90" height="90" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 18 H75 V45 C75 62 63 72 50 72 C37 72 25 62 25 45 Z" fill="#FFD32A" stroke="#000" stroke-width="5"/>
+            <path d="M25 25 H12 C12 45 20 50 25 50" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+            <path d="M75 25 H88 C88 45 80 50 75 50" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+            <rect x="44" y="72" width="12" height="12" fill="#FFA801" stroke="#000" stroke-width="4"/>
+            <rect x="30" y="84" width="40" height="10" rx="4" fill="#FFD32A" stroke="#000" stroke-width="4"/>
+            <polygon points="50,30 53,39 62,39 55,45 57,54 50,49 43,54 45,45 38,39 47,39" fill="#FFF" stroke="#000" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <h4 style="font-size:18px; font-weight:900; margin:8px 0 4px;" id="weeklyCupTitle">كأس البطولة الأسبوعي</h4>
+        <p style="font-size:12px; font-weight:800;" id="weeklyCupDesc">
+          كل 7 أيام كاملة بتفتح جوهرة في رصيد الكأس!
+        </p>
+        <div class="mini-progress-100" id="cupDots100"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCbP4ldr32lsfJYoRPn6RyQerFMAM8b88w",
+      authDomain: "ai-table-setup.firebaseapp.com",
+      projectId: "ai-table-setup",
+      storageBucket: "ai-table-setup.firebasestorage.app",
+      messagingSenderId: "677085969784",
+      appId: "1:677085969784:web:d34387e57ebe6bdfc45c8d",
+      measurementId: "G-5R5N5PH2DR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    const DAY_ICONS = {
+      'السبت': '🌅', 'الأحد': '⚡', 'الاثنين': '🎯',
+      'الثلاثاء': '🚀', 'الأربعاء': '🔥', 'الخميس': '🏆', 'الجمعة': '🕌'
+    };
+    const DAY_COLORS = {
+      'السبت': '#ffeaa7', 'الأحد': '#74b9ff', 'الاثنين': '#a29bfe',
+      'الثلاثاء': '#ff7675', 'الأربعاء': '#55efc4', 'الخميس': '#fab1a0', 'الجمعة': '#fdcb6e'
+    };
+
+    let currentUser = null;
+    let userSchedule = {};
+    let soundEnabled = true;
+
+    let userGamification = {
+      streak: 1,
+      xp: 50,
+      displayName: "",
+      starsByDay: { 'السبت': 0, 'الأحد': 0, 'الاثنين': 0, 'الثلاثاء': 0, 'الأربعاء': 0, 'الخميس': 0, 'الجمعة': 0 },
+      dayStarEarnedThisWeek: { 'السبت': false, 'الأحد': false, 'الاثنين': false, 'الثلاثاء': false, 'الأربعاء': false, 'الخميس': false, 'الجمعة': false },
+      stickerCountsByDay: { 'السبت': 0, 'الأحد': 0, 'الاثنين': 0, 'الثلاثاء': 0, 'الأربعاء': 0, 'الخميس': 0, 'الجمعة': 0 },
+      dayStickerEarnedThisWeek: { 'السبت': false, 'الأحد': false, 'الاثنين': false, 'الثلاثاء': false, 'الأربعاء': false, 'الخميس': false, 'الجمعة': false },
+      unlockedStickers: [],
+      cupsCount: 0
+    };
+
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    window.playCartoonPop = function() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(850, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch(e) {}
+    };
+
+    window.playLevelUpSound = function() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
+          gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.1 + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.1);
+          osc.stop(ctx.currentTime + idx * 0.1 + 0.2);
+        });
+      } catch(e) {}
+    };
+
+    window.playWhooshSound = function() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(200, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch(e) {}
+    };
+
+    function getTodayArabic() {
+      const dayMap = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      return dayMap[new Date().getDay()];
+    }
+
+    const DAY_ORDER = { 'السبت': 0, 'الأحد': 1, 'الاثنين': 2, 'الثلاثاء': 3, 'الأربعاء': 4, 'الخميس': 5, 'الجمعة': 6 };
+
+    function getDayStatus(dayName) {
+      const today = getTodayArabic();
+      const currentIdx = DAY_ORDER[today];
+      const targetIdx = DAY_ORDER[dayName];
+
+      if (targetIdx === currentIdx) return 'today';
+      if (targetIdx < currentIdx) return 'past';
+      return 'future';
+    }
+
+    // ========================================================
+    // إدارة المستخدم الحقيقي وتأكيد حفظ الاسم في Firestore
+    // ========================================================
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "home.html";
+        return;
+      }
+
+      currentUser = user;
+      const localName = localStorage.getItem('logged_username');
+      
+      // جلب بيانات الحساب مع تأكيد الاسم
+      await loadUserDataFromFirestore(user.uid, localName);
+      renderSchedule();
+      updateGamificationUI();
+      loadRealLeaderboard();
+      checkWeekendPrideStatus();
+    });
+
+    async function loadUserDataFromFirestore(uid, localName) {
+      try {
+        const userDocRef = doc(db, 'users', uid);
+        const snap = await getDoc(userDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          userSchedule = data.schedule || {};
+          DAYS.forEach(d => { if (!userSchedule[d]) userSchedule[d] = []; });
+          userGamification.streak = data.streak || 1;
+          userGamification.xp = data.xp || 50;
+          userGamification.starsByDay = data.starsByDay || { 'السبت': 0, 'الأحد': 0, 'الاثنين': 0, 'الثلاثاء': 0, 'الأربعاء': 0, 'الخميس': 0, 'الجمعة': 0 };
+          userGamification.dayStarEarnedThisWeek = data.dayStarEarnedThisWeek || { 'السبت': false, 'الأحد': false, 'الاثنين': false, 'الثلاثاء': false, 'الأربعاء': false, 'الخميس': false, 'الجمعة': false };
+          userGamification.stickerCountsByDay = data.stickerCountsByDay || { 'السبت': 0, 'الأحد': 0, 'الاثنين': 0, 'الثلاثاء': 0, 'الأربعاء': 0, 'الخميس': 0, 'الجمعة': 0 };
+          userGamification.dayStickerEarnedThisWeek = data.dayStickerEarnedThisWeek || { 'السبت': false, 'الأحد': false, 'الاثنين': false, 'الثلاثاء': false, 'الأربعاء': false, 'الخميس': false, 'الجمعة': false };
+          userGamification.unlockedStickers = data.unlockedStickers || [];
+          userGamification.cupsCount = data.cupsCount || 0;
+
+          // إذا كان الاسم مسجل "بطل الإنجاز" وهناك اسم محلي حقيقي نصححه فوراً
+          if ((!data.displayName || data.displayName === "بطل الإنجاز") && localName) {
+            userGamification.displayName = localName;
+          } else {
+            userGamification.displayName = data.displayName || localName || "مشترك";
+          }
+        } else {
+          userSchedule = {};
+          DAYS.forEach(d => userSchedule[d] = []);
+          userGamification.displayName = localName || currentUser.displayName || "مشترك";
+        }
+
+        document.getElementById('userGreeting').textContent = `👤 ${userGamification.displayName}`;
+        syncDayStarAndSticker(getTodayArabic());
+        await saveUserDataToFirestore();
+      } catch (err) {
+        DAYS.forEach(d => { if (!userSchedule[d]) userSchedule[d] = []; });
+      }
+    }
+
+    async function saveUserDataToFirestore() {
+      if (!currentUser) return;
+      
+      let total = 0, done = 0;
+      DAYS.forEach(d => {
+        const list = userSchedule[d] || [];
+        total += list.length;
+        done += list.filter(t => t.done).length;
+      });
+      const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      let totalStars = 0;
+      DAYS.forEach(d => { totalStars += (userGamification.starsByDay[d] || 0); });
+
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), {
+          displayName: userGamification.displayName,
+          schedule: userSchedule,
+          streak: userGamification.streak,
+          xp: userGamification.xp,
+          starsByDay: userGamification.starsByDay,
+          dayStarEarnedThisWeek: userGamification.dayStarEarnedThisWeek,
+          stickerCountsByDay: userGamification.stickerCountsByDay,
+          dayStickerEarnedThisWeek: userGamification.dayStickerEarnedThisWeek,
+          totalStars: totalStars,
+          unlockedStickers: userGamification.unlockedStickers,
+          cupsCount: userGamification.cupsCount,
+          totalTasks: total,
+          completedTasks: done,
+          rate: rate,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {}
+
+      updateStats();
+    }
+
+    function getRankName(xp) {
+      if (xp >= 500) return "أسطورة 👑";
+      if (xp >= 300) return "لورد المهام ⚔️";
+      if (xp >= 150) return "بطل ⚡";
+      if (xp >= 50)  return "مقاتل 🥊";
+      return "مبتدئ 🌱";
+    }
+
+    function updateGamificationUI() {
+      document.getElementById('streakCount').textContent = `${userGamification.streak} أيام 🔥`;
+      document.getElementById('xpPoints').textContent = `${userGamification.xp} XP`;
+      document.getElementById('userRankTitle').textContent = `رتبة: ${getRankName(userGamification.xp)}`;
+
+      let totalStars = 0;
+      DAYS.forEach(d => { totalStars += (userGamification.starsByDay[d] || 0); });
+      const sb = document.getElementById('totalStarsBadge');
+      const cb = document.getElementById('totalCupsBadge');
+      if (sb) sb.textContent = totalStars;
+      if (cb) cb.textContent = userGamification.cupsCount || 0;
+    }
+
+    function checkWeekendPrideStatus() {
+      const todayDay = new Date().getDay();
+      const isWeekend = todayDay === 5 || todayDay === 6;
+      const prideBtn = document.getElementById('weekendPrideBtn');
+      if (prideBtn) {
+        if (isWeekend) {
+          prideBtn.style.display = 'inline-flex';
+          prideBtn.innerHTML = '🎖️ كارت الفخر الأسبوعي (متاح الآن 🔥)';
+        } else {
+          prideBtn.style.display = 'inline-flex';
+          prideBtn.title = "يفتح في نهاية الأسبوع (الجمعة)";
+        }
+      }
+    }
+
+    window.renderSchedule = function() {
+      const container = document.getElementById('scheduleContainer');
+      container.innerHTML = '';
+
+      const todayArabic = getTodayArabic();
+      document.getElementById('currentDayBadge').textContent = `اليوم الحالي: ${todayArabic} 🌟`;
+
+      DAYS.forEach(day => {
+        const status = getDayStatus(day);
+        const tasks = userSchedule[day] || [];
+        const dayCard = document.createElement('div');
+        dayCard.className = `neo-day-card ${status === 'today' ? 'today' : (status === 'past' ? 'past-day' : '')}`;
+
+        let statusBadge = '';
+        if (status === 'today') {
+          statusBadge = '<span class="neo-badge" style="background:var(--c-pink); color:#fff; font-size:11px; padding:2px 8px;">اليوم ⚡ (متاح الإنجاز)</span>';
+        } else if (status === 'past') {
+          statusBadge = '<span class="neo-badge" style="background:var(--c-disabled-bg); font-size:11px; padding:2px 8px;">يوم سابق 🔒 (مغلق)</span>';
+        } else {
+          statusBadge = '<span class="neo-badge" style="background:var(--c-blue-light); font-size:11px; padding:2px 8px;">قادم ⏳ (تخطيط فقط)</span>';
+        }
+
+        const tasksHtml = tasks.length === 0 
+          ? `<div style="text-align:center; padding:16px; color:var(--c-text-muted); font-size:13px; font-weight:800; background:var(--c-card-bg); border-radius:12px; border:2px dashed #000; margin:8px 0;">
+               لا توجد مهام مسجلة لهذا اليوم 😴
+             </div>`
+          : tasks.map(task => {
+              let checkBtnHtml = '';
+              if (status === 'today') {
+                checkBtnHtml = `
+                  <div class="task-check-box ${task.done ? 'checked' : ''}" onclick="toggleTaskStatus('${day}', ${task.id})" title="إنجاز المهمة">
+                    ${task.done ? '✓' : ''}
+                  </div>
+                `;
+              } else if (status === 'past') {
+                checkBtnHtml = `
+                  <div class="task-check-box locked-btn" title="فات وقت اليوم وأغلقت المهمة">
+                    ${task.done ? '✓' : '🔒'}
+                  </div>
+                `;
+              } else {
+                checkBtnHtml = `
+                  <div class="task-check-box locked-btn" title="لا يمكن إنجاز المهمة قبل مجيء اليوم">
+                    ⏳
+                  </div>
+                `;
+              }
+
+              return `
+                <div class="neo-task-row ${task.done ? 'done' : ''} ${status !== 'today' ? 'locked' : ''}">
+                  ${checkBtnHtml}
+                  <div style="flex:1;">
+                    <span class="task-title" style="font-size:15px; font-weight:800; color:var(--c-text);">${task.text}</span>
+                  </div>
+                  ${task.time ? `<span class="task-time-pill">⏰ ${task.time}</span>` : ''}
+                  <button class="task-delete-btn" onclick="deleteTaskItem('${day}', ${task.id})" title="حذف">✕</button>
+                </div>
+              `;
+            }).join('');
+
+        dayCard.innerHTML = `
+          <div class="neo-day-card-header" onclick="toggleDayAccordion(this)">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="day-icon-circle" style="background:${DAY_COLORS[day]};">
+                ${DAY_ICONS[day]}
+              </div>
+              <div>
+                <h3 style="font-size:17px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
+                  ${day}
+                  ${statusBadge}
+                </h3>
+                <span style="font-size:12px; color:var(--c-text-muted); font-weight:700;">${tasks.length} مهام مسجلة</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="neo-btn neo-btn-white" style="padding:6px 12px; font-size:13px;" onclick="event.stopPropagation(); openAddModal('${day}')">
+                ➕ إضافة مهمة
+              </button>
+              <span class="accordion-arrow" style="font-size:18px; font-weight:900;">▾</span>
+            </div>
+          </div>
+          <div class="day-tasks-content" style="padding:14px;">
+            ${tasksHtml}
+          </div>
+          <div class="quick-slots-bar">
+            <span>⚡ توليد مهام سريعة لـ (${day}):</span>
+            <button class="quick-count-btn" onclick="openQuickSlots('${day}', 3)">3 مهام</button>
+            <button class="quick-count-btn" onclick="openQuickSlots('${day}', 5)">5 مهام</button>
+            <button class="quick-count-btn" onclick="openQuickSlots('${day}', 7)">7 مهام</button>
+            <button class="quick-count-btn" onclick="openQuickSlots('${day}', 10)">10 مهام 🔥</button>
+          </div>
+          <!-- شبكة الـ 100 نجمة الصغيرة لكل يوم 🌟 -->
+          <div class="day-stars-box">
+            <div class="day-stars-header">
+              <span>⭐ نجوم الإنجاز ليوم ${day}</span>
+              <span>${Math.min(100, userGamification.starsByDay[day] || 0)} / 100 نجمة</span>
+            </div>
+            <div class="stars-grid-100">
+              ${Array.from({ length: 100 }, (_, i) => `<span class="mini-star ${i < (userGamification.starsByDay[day] || 0) ? 'earned' : ''}">⭐</span>`).join('')}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(dayCard);
+      });
+
+      updateStats();
+    };
+
+    function syncDayStarAndSticker(day) {
+      const dayTasks = userSchedule[day] || [];
+      const doneCount = dayTasks.filter(t => t.done).length;
+      const allDone = dayTasks.length > 0 && doneCount === dayTasks.length;
+
+      // منطق النجمة: مهمة واحدة على الأقل تضيف نجمة، ولو شال الصح أو مسحها تتشال النجمة فوراً
+      if (doneCount >= 1) {
+        if (!userGamification.dayStarEarnedThisWeek[day]) {
+          userGamification.starsByDay[day] = Math.min(100, (userGamification.starsByDay[day] || 0) + 1);
+          userGamification.dayStarEarnedThisWeek[day] = true;
+        }
+      } else {
+        if (userGamification.dayStarEarnedThisWeek[day]) {
+          userGamification.starsByDay[day] = Math.max(0, (userGamification.starsByDay[day] || 1) - 1);
+          userGamification.dayStarEarnedThisWeek[day] = false;
+        }
+      }
+
+      // منطق استيكرات الأيام والكؤوس (مع 100 نقطة لكل استيكر وللكأس)
+      if (allDone) {
+        if (!userGamification.unlockedStickers.includes(day)) {
+          userGamification.unlockedStickers.push(day);
+        }
+        if (!userGamification.dayStickerEarnedThisWeek[day]) {
+          userGamification.stickerCountsByDay[day] = Math.min(100, (userGamification.stickerCountsByDay[day] || 0) + 1);
+          userGamification.dayStickerEarnedThisWeek[day] = true;
+
+          // كل 7 أيام كاملة يفتح كأس
+          let totalStickersEarned = 0;
+          DAYS.forEach(d => { totalStickersEarned += (userGamification.stickerCountsByDay[d] || 0); });
+          userGamification.cupsCount = Math.min(100, Math.floor(totalStickersEarned / 7));
+        }
+      } else {
+        if (getDayStatus(day) === 'today') {
+          if (userGamification.unlockedStickers.includes(day)) {
+            userGamification.unlockedStickers = userGamification.unlockedStickers.filter(d => d !== day);
+          }
+          if (userGamification.dayStickerEarnedThisWeek[day]) {
+            userGamification.stickerCountsByDay[day] = Math.max(0, (userGamification.stickerCountsByDay[day] || 1) - 1);
+            userGamification.dayStickerEarnedThisWeek[day] = false;
+            let totalStickersEarned = 0;
+            DAYS.forEach(d => { totalStickersEarned += (userGamification.stickerCountsByDay[d] || 0); });
+            userGamification.cupsCount = Math.min(100, Math.floor(totalStickersEarned / 7));
+          }
+        }
+      }
+    }
+
+    window.toggleTaskStatus = async function(day, taskId) {
+      if (getDayStatus(day) !== 'today') {
+        alert("⚠️ يمكنك فقط إنجاز مهام اليوم الحالي.");
+        return;
+      }
+
+      const task = userSchedule[day].find(t => t.id === taskId);
+      if (task) {
+        task.done = !task.done;
+        
+        if (task.done) {
+          playCartoonPop();
+          userGamification.xp += 10;
+        } else {
+          userGamification.xp = Math.max(0, userGamification.xp - 10);
+        }
+
+        syncDayStarAndSticker(day);
+
+        // فحص اكتمال مهام اليوم الحالي 100%
+        const dayTasks = userSchedule[day] || [];
+        const allDone = dayTasks.length > 0 && dayTasks.every(t => t.done);
+        if (allDone && task.done) {
+          userGamification.streak += 1;
+          userGamification.xp += 50;
+          triggerHeroCelebration(day);
+        }
+
+        await saveUserDataToFirestore();
+        updateGamificationUI();
+        renderSchedule();
+      }
+    };
+
+    function triggerHeroCelebration(dayName) {
+      playLevelUpSound();
+      if (window.confetti) {
+        confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
+        setTimeout(() => {
+          confetti({ particleCount: 90, angle: 60, spread: 60, origin: { x: 0 } });
+          confetti({ particleCount: 90, angle: 120, spread: 60, origin: { x: 1 } });
+        }, 300);
+      }
+      document.getElementById('celebrationOverlay').classList.add('active');
+    }
+
+    window.closeCelebration = function() {
+      document.getElementById('celebrationOverlay').classList.remove('active');
+    };
+
+    window.deleteTaskItem = async function(day, taskId) {
+      userSchedule[day] = userSchedule[day].filter(t => t.id !== taskId);
+      if (getDayStatus(day) === 'today') {
+        syncDayStarAndSticker(day);
+      }
+      await saveUserDataToFirestore();
+      updateGamificationUI();
+      renderSchedule();
+    };
+
+    // حساب نسبة إنجاز اليوم الحالي ونسبة الأسبوع بدقة
+    function updateStats() {
+      const today = getTodayArabic();
+      const todayTasks = userSchedule[today] || [];
+      const todayTotal = todayTasks.length;
+      const todayDone = todayTasks.filter(t => t.done).length;
+      const todayRate = todayTotal > 0 ? Math.round((todayDone / todayTotal) * 100) : 0;
+
+      // إجمالي الأسبوع
+      let weekTotal = 0, weekDone = 0;
+      DAYS.forEach(d => {
+        const list = userSchedule[d] || [];
+        weekTotal += list.length;
+        weekDone += list.filter(t => t.done).length;
+      });
+      const weekRate = weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
+
+      // تحديث النصوص (الكروت الأربعة تعرض إحصائيات اليوم الحالي الذي يقف عليه المستخدم)
+      document.getElementById('todayProgressText').textContent = `${todayRate}% (${todayDone} من ${todayTotal})`;
+      document.getElementById('weekProgressText').textContent = `${weekRate}% (${weekDone} من ${weekTotal})`;
+
+      document.getElementById('statTotal').textContent = todayTotal;
+      document.getElementById('statCompleted').textContent = todayDone;
+      document.getElementById('statRemaining').textContent = (todayTotal - todayDone);
+      document.getElementById('statRate').textContent = `${todayRate}%`;
+
+      // شريط التقدم يعرض إنجاز اليوم المستهدف ليرى المستخدم وصوله للـ 100% فوراً
+      const pBar = document.getElementById('progressBar');
+      pBar.style.width = `${todayRate}%`;
+
+      if (todayRate === 100 && todayTotal > 0) {
+        pBar.classList.add('complete-glow');
+      } else {
+        pBar.classList.remove('complete-glow');
+      }
+    }
+
+    // لوحة المتصدرين الحقيقية
+    window.loadRealLeaderboard = async function() {
+      const container = document.getElementById('leaderboardList');
+      if (!container) return;
+
+      container.innerHTML = `<div style="text-align:center; padding:20px; font-weight:800;">جاري جلب المشتركين... ⏳</div>`;
+
+      try {
+        const querySnapshot = await getDocs(collection(db, 'users'));
+        let realUsers = [];
+
+        querySnapshot.forEach(docSnap => {
+          const u = docSnap.data();
+          realUsers.push({
+            id: docSnap.id,
+            name: u.displayName || "مشترك",
+            rate: u.rate || 0,
+            tasksDone: u.completedTasks || 0,
+            xp: u.xp || 50,
+            isCurrent: currentUser && currentUser.uid === docSnap.id
+          });
+        });
+
+        if (realUsers.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:20px; font-weight:800;">لا يوجد مشتركون بعد! كن الأول 🥇</div>`;
+          return;
+        }
+
+        realUsers.sort((a, b) => b.rate - a.rate || b.tasksDone - a.tasksDone || b.xp - a.xp);
+
+        const rankBadges = { 0: '🥇 1', 1: '🥈 2', 2: '🥉 3' };
+        const rankClasses = { 0: 'rank-1', 1: 'rank-2', 2: 'rank-3' };
+
+        container.innerHTML = realUsers.map((user, idx) => `
+          <div class="leaderboard-item ${rankClasses[idx] || ''}" style="${user.isCurrent ? 'border: 3.5px solid var(--c-purple);' : ''}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="rank-badge">${rankBadges[idx] || (idx + 1)}</div>
+              <div>
+                <h4 style="font-size:14px; font-weight:900; margin:0; color:var(--c-text);">
+                  ${user.name}
+                  ${user.isCurrent ? '<span class="neo-badge" style="background:var(--c-purple); color:#fff; font-size:10px; padding:1px 6px;">حسابك</span>' : ''}
+                </h4>
+                <span style="font-size:11px; color:var(--c-text-muted); font-weight:700;">أنجز ${user.tasksDone} مهمة (${user.xp} XP)</span>
+              </div>
+            </div>
+            <div style="text-align:left;">
+              <div class="neo-tag-label" style="background:${user.rate >= 80 ? 'var(--c-green-light)' : (user.rate >= 50 ? 'var(--c-yellow-light)' : '#f1f1f1')}; font-size:13px; font-weight:900;">
+                ${user.rate}%
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--c-pink); font-weight:800;">تعذر تحميل المتصدرين.</div>`;
+      }
+    };
+
+    window.openLeaderboardDrawer = function() {
+      playWhooshSound();
+      document.getElementById('leaderboardDrawerOverlay').classList.add('active');
+      document.getElementById('leaderboardDrawer').classList.add('open');
+      loadRealLeaderboard();
+    };
+
+    window.closeLeaderboardDrawer = function() {
+      document.getElementById('leaderboardDrawerOverlay').classList.remove('active');
+      document.getElementById('leaderboardDrawer').classList.remove('open');
+    };
+
+    window.openPrideModal = function() {
+      playWhooshSound();
+      document.getElementById('prideCardUserName').textContent = `${userGamification.displayName} 👑`;
+      document.getElementById('prideCardStreak').textContent = `🔥 ${userGamification.streak} أيام ستريك`;
+      document.getElementById('prideCardRank').textContent = `رتبة: ${getRankName(userGamification.xp)}`;
+
+      let total = 0, done = 0;
+      let completedTasks = [];
+      DAYS.forEach(d => {
+        const list = userSchedule[d] || [];
+        total += list.length;
+        list.forEach(t => {
+          if (t.done) {
+            done++;
+            if (completedTasks.length < 5) completedTasks.push(`${d}: ${t.text}`);
+          }
+        });
+      });
+
+      const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('prideCardRate').textContent = `${rate}% إنجاز أسبوعي`;
+
+      const listContainer = document.getElementById('prideCardTaskList');
+      if (completedTasks.length > 0) {
+        listContainer.innerHTML = completedTasks.map(t => `<div>✅ ${escapeHtml(t)}</div>`).join('');
+      } else {
+        listContainer.innerHTML = `<div>🚀 مستمر في صناعة الإنجازات الأسبوعية!</div>`;
+      }
+
+      document.getElementById('prideModal').classList.remove('hidden');
+    };
+
+    window.closePrideModal = function() {
+      document.getElementById('prideModal').classList.add('hidden');
+    };
+
+    // ========================================================
+    // خزانة الجوائز والاستيكرات والكؤوس 🏆
+    // ========================================================
+    window.openTrophiesModal = function() {
+      playWhooshSound();
+      const grid = document.getElementById('stickersGrid');
+      const unlocked = userGamification.unlockedStickers || [];
+
+      grid.innerHTML = DAYS.map(day => {
+        const isUnlocked = unlocked.includes(day);
+        const count = Math.min(100, userGamification.stickerCountsByDay[day] || 0);
+        const dotsHtml = Array.from({ length: 100 }, (_, i) => `<span class="mini-dot-100 ${i < count ? 'filled' : ''}"></span>`).join('');
+        return `
+          <div class="day-sticker-card ${isUnlocked ? 'unlocked' : ''}">
+            <span class="sticker-badge-icon">${isUnlocked ? DAY_ICONS[day] : '🔒'}</span>
+            <div class="sticker-day-title">استيكر ${day}</div>
+            <div style="font-size:11px; margin-top:4px; font-weight:900;">
+              ${count} / 100
+            </div>
+            <div class="mini-progress-100">${dotsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const cups = Math.min(100, userGamification.cupsCount || 0);
+      const cupBox = document.getElementById('weeklyCupBox');
+      const cupTitle = document.getElementById('weeklyCupTitle');
+      const cupDesc = document.getElementById('weeklyCupDesc');
+      const cupDots = document.getElementById('cupDots100');
+
+      cupDots.innerHTML = Array.from({ length: 100 }, (_, i) => `<span class="mini-dot-100 ${i < cups ? 'filled' : ''}"></span>`).join('');
+
+      if (cups > 0 || unlocked.length >= 7) {
+        cupBox.classList.add('unlocked');
+        cupTitle.textContent = `بطل الأسبوع الذهبي (${cups} / 100)`;
+        cupDesc.innerHTML = `عاش يا أسطورة! كل 7 أيام كاملة 100% بتفتحلك كأس جديد!`;
+      } else {
+        cupBox.classList.remove('unlocked');
+        cupTitle.textContent = `كأس البطولة الأسبوعي (${cups} / 100)`;
+        cupDesc.innerHTML = `أكمل 7 أيام بنجاح 100% لفتح أول كأس حقيقي! (${unlocked.length} / 7 استيكرات)`;
+      }
+
+      document.getElementById('trophiesModal').classList.remove('hidden');
+    };
+
+    window.closeTrophiesModal = function() {
+      document.getElementById('trophiesModal').classList.add('hidden');
+    };
+
+    window.downloadPrideImage = async function() {
+      const target = document.getElementById('prideCaptureTarget');
+      const btn = document.getElementById('downloadPrideBtn');
+      btn.textContent = "جاري تحضير الشهادة... ⏳";
+      btn.disabled = true;
+
+      try {
+        const canvas = await html2canvas(target, { scale: 2.2, backgroundColor: null });
+        const imgData = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `pride-certificate-${Date.now()}.png`;
+        link.href = imgData;
+        link.click();
+        playLevelUpSound();
+        btn.textContent = "تم التحميل بنجاح! 🎖️";
+        setTimeout(() => {
+          btn.textContent = "📥 تحميل كارت الفخر الآن";
+          btn.disabled = false;
+        }, 1500);
+      } catch(e) {
+        btn.textContent = "حدث خطأ!";
+        btn.disabled = false;
+      }
+    };
+
+    // تايمر التركيز (Pomodoro للكبار)
+    let focusTimerInterval = null;
+    let focusSeconds = 25 * 60;
+    let timerRunning = false;
+
+    window.toggleFocusTimer = function() {
+      playCartoonPop();
+      const btn = document.getElementById('timerStartBtn');
+      if (timerRunning) {
+        clearInterval(focusTimerInterval);
+        timerRunning = false;
+        btn.textContent = "▶ استئناف";
+      } else {
+        timerRunning = true;
+        btn.textContent = "⏸ إيقاف مؤقت";
+        focusTimerInterval = setInterval(() => {
+          focusSeconds--;
+          const m = Math.floor(focusSeconds / 60);
+          const s = focusSeconds % 60;
+          document.getElementById('timerDisplay').textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+
+          if (focusSeconds <= 0) {
+            clearInterval(focusTimerInterval);
+            timerRunning = false;
+            focusSeconds = 25 * 60;
+            document.getElementById('timerDisplay').textContent = "25:00";
+            btn.textContent = "▶ بدء الجلسة";
+            playLevelUpSound();
+            userGamification.xp += 25;
+            saveUserDataToFirestore();
+            alert("عاش يا وحش! قفلت جلسة تركيز 25 دقيقة كاملة وجمعت +25 XP! 🔥");
+          }
+        }, 1000);
+      }
+    };
+
+    let currentQuickDay = 'السبت';
+    let currentQuickCount = 3;
+
+    window.openQuickSlots = function(day, count) {
+      playCartoonPop();
+      currentQuickDay = day;
+      currentQuickCount = count;
+      document.getElementById('quickSlotsModalTitle').textContent = `⚡ تجهيز ${count} مهام ليوم (${day})`;
+      
+      const container = document.getElementById('quickSlotsContainer');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= count; i++) {
+        container.innerHTML += `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="neo-tag-label" style="background:var(--c-yellow); color:#000; font-size:12px; min-width:32px; text-align:center;">#${i}</span>
+            <input type="text" class="neo-input quick-task-input" placeholder="اسم المهمة رقم ${i}..." />
+            <input type="time" class="neo-input quick-time-input" style="width:115px;" />
+          </div>
+        `;
+      }
+
+      document.getElementById('quickSlotsModal').classList.remove('hidden');
+    };
+
+    window.closeQuickSlotsModal = function() {
+      document.getElementById('quickSlotsModal').classList.add('hidden');
+    };
+
+    window.saveQuickSlots = async function() {
+      const taskInputs = document.querySelectorAll('.quick-task-input');
+      const timeInputs = document.querySelectorAll('.quick-time-input');
+
+      let addedCount = 0;
+      if (!userSchedule[currentQuickDay]) userSchedule[currentQuickDay] = [];
+
+      taskInputs.forEach((input, idx) => {
+        const val = input.value.trim();
+        if (val) {
+          userSchedule[currentQuickDay].push({
+            id: Date.now() + idx,
+            text: val,
+            time: timeInputs[idx].value || "",
+            done: false
+          });
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        playCartoonPop();
+        await saveUserDataToFirestore();
+        renderSchedule();
+        closeQuickSlotsModal();
+      } else {
+        alert("يرجى ملء خانة واحدة على الأقل قبل الحفظ!");
+      }
+    };
+
+    window.openAddModal = function(day) {
+      playCartoonPop();
+      if (day) document.getElementById('modalDaySelect').value = day;
+      document.getElementById('modalTaskTitle').value = '';
+      document.getElementById('modalTaskTime').value = '';
+      document.getElementById('addModal').classList.remove('hidden');
+    };
+
+    window.openAddModalForToday = function() {
+      window.openAddModal(getTodayArabic());
+    };
+
+    window.closeAddModal = function() {
+      document.getElementById('addModal').classList.add('hidden');
+    };
+
+    window.confirmAddTask = async function() {
+      const day = document.getElementById('modalDaySelect').value;
+      const title = document.getElementById('modalTaskTitle').value.trim();
+      const time = document.getElementById('modalTaskTime').value;
+
+      if (!title) {
+        alert("من فضلك اكتب عنوان المهمة أولاً!");
+        return;
+      }
+
+      if (!userSchedule[day]) userSchedule[day] = [];
+      userSchedule[day].push({
+        id: Date.now(),
+        text: title,
+        time: time || "",
+        done: false
+      });
+
+      playCartoonPop();
+      await saveUserDataToFirestore();
+      renderSchedule();
+      closeAddModal();
+    };
+
+    window.toggleDayAccordion = function(header) {
+      playCartoonPop();
+      const content = header.nextElementSibling;
+      const arrow = header.querySelector('.accordion-arrow');
+      if (content.style.display === 'none') {
+        content.style.display = 'block';
+        arrow.textContent = '▾';
+      } else {
+        content.style.display = 'none';
+        arrow.textContent = '◀';
+      }
+    };
+
+    window.handleLogout = async function() {
+      sessionStorage.setItem('logged_out', 'true');
+      localStorage.removeItem('logged_username');
+      await signOut(auth);
+      location.href = "home.html";
+    };
+
+    window.openAiChat = function() {
+      playWhooshSound();
+      document.getElementById('aiOverlay').classList.remove('hidden');
+      document.getElementById('aiPanel').classList.add('open');
+      setTimeout(() => document.getElementById('aiInput').focus(), 200);
+    };
+
+    window.closeAiChat = function(e) {
+      if (e.target.id === 'aiOverlay') closeAiChatDirect();
+    };
+
+    window.closeAiChatDirect = function() {
+      document.getElementById('aiPanel').classList.remove('open');
+      setTimeout(() => document.getElementById('aiOverlay').classList.add('hidden'), 250);
+    };
+
+    window.handleAiEnter = function(e) {
+      if (e.key === 'Enter') sendAiMessage();
+    };
+
+    window.sendAiMessage = async function() {
+      const input = document.getElementById('aiInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      playWhooshSound();
+      const chatBox = document.getElementById('chatMessages');
+      chatBox.innerHTML += `<div class="neo-bubble user">${escapeHtml(text)}</div>`;
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const typingId = 'typing-' + Date.now();
+      chatBox.innerHTML += `<div class="neo-bubble ai" id="${typingId}">جاري التنظيم والترتيب... ⚡</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      setTimeout(async () => {
+        const responseText = await executeSmartAiEngine(text);
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
+        chatBox.innerHTML += `<div class="neo-bubble ai">${responseText}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        renderSchedule();
+      }, 500);
+    };
+
+    async function executeSmartAiEngine(prompt) {
+      const p = prompt.trim();
+
+      // السؤال عن صانع التطبيق
+      const creatorKeywords = ["مين اللي صنعك", "من صنعك", "مين عملك", "مين برمجك", "صانعك", "مطورك", "بتاع مين", "مين صممك"];
+      if (creatorKeywords.some(kw => p.includes(kw))) {
+        return `تم تطويري وصنعي بواسطة <b>معاذ</b>! 🔥👑`;
+      }
+
+      // 1. محاولة الاتصال الحي بـ Gemini لفهم السياق الكامل بدون تخريف
+      try {
+        const GEMINI_KEY = "AIzaSyCbP4ldr32lsfJYoRPn6RyQerFMAM8b88w";
+        const todayName = getTodayArabic();
+        const sysPrompt = `أنت المساعد الذكي داخل تطبيق جدول مهام أسبوعي بالعامية المصرية.
+تم تطويرك وصنعك بواسطة معاذ (إذا سألك أحد من صنعك أو مين عملك قل: بواسطة معاذ).
+اليوم الحالي هو: ${todayName}. الأيام المتاحة: ${DAYS.join('، ')}.
+مهمتك تمييز نية المستخدم بدقة:
+- لو المستخدم بيسلم أو بيسأل عن حالك أو بيدردش أو بيشكرك، ارجع JSON:
+  {"action":"chat","reply":"ردك الودود المختصر بالعامية"}
+- لو المستخدم بيطلب إضافة مهمة أو مهام لليوم أو ليوم معين، ارجع JSON:
+  {"action":"add","day":"اليوم بالعربي","task":"نص المهمة المختصر النظيف","time":"HH:MM أو فاضي","reply":"رد تشجيعي"}
+أرجع JSON فقط.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `${sysPrompt}\n\nرسالة المستخدم: ${p}` }] }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 300 }
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (parsed.action === 'chat') {
+              return parsed.reply || "الحمد لله تمام يا بطل! جاهز نرتب جدولك؟ 💪";
+            }
+            if (parsed.action === 'add' && parsed.task) {
+              const targetDay = DAYS.includes(parsed.day) ? parsed.day : todayName;
+              if (!userSchedule[targetDay]) userSchedule[targetDay] = [];
+              userSchedule[targetDay].push({
+                id: Date.now(),
+                text: parsed.task,
+                time: parsed.time || "",
+                done: false
+              });
+              await saveUserDataToFirestore();
+              return `🔥 <b>تمت الإضافة بنجاح!</b><br>📌 المهمة: <b>${escapeHtml(parsed.task)}</b><br>📅 في جدول: <b>${targetDay}</b><br>${parsed.reply || 'عاش يا وحش! 🚀'}`;
+            }
+          }
+        }
+      } catch (e) {
+        // لو النت أو الـ API فيه مشكلة يكمل على المحرك المحلي الذكي
+      }
+
+      // 2. المحرك المحلي الذكي (يميز الكلام العادي عن المهام بدقة)
+      let matchedDay = null;
+      for (const d of DAYS) {
+        if (p.includes(d)) { matchedDay = d; break; }
+      }
+      const hasExplicitDay = !!matchedDay || p.includes("النهاردة") || p.includes("اليوم") || p.includes("بكرة") || p.includes("غدا");
+
+      if (!matchedDay) {
+        if (p.includes("بكرة") || p.includes("غدا")) {
+          const map = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+          matchedDay = map[(new Date().getDay() + 1) % 7];
+        } else {
+          matchedDay = getTodayArabic();
+        }
+      }
+
+      const countMatch = p.match(/(\d+)\s*مهام/);
+      if (countMatch) {
+        const c = parseInt(countMatch[1]);
+        openQuickSlots(matchedDay, Math.min(10, Math.max(3, c)));
+        closeAiChatDirect();
+        return `🎯 فتحتلك خانات إدخال <b>${c} مهام</b> ليوم <b>${matchedDay}</b>! اكتبهم ودوس حفظ في ثانية! 🚀`;
+      }
+
+      // فحص الدردشة والتحيات والأسئلة عشان ما يضيفهاش كمهمة!
+      const chatKeywords = [
+        "ازيك", "انت كويس", "كويس", "عامل ايه", "اخبارك", "تمام", "الحمد لله",
+        "مرحبا", "اهلا", "هلو", "سلام", "السلام عليكم", "صباح", "مساء",
+        "شكرا", "تسلم", "حبيبي", "يا بطل", "يا وحش", "مين انت", "بتعمل ايه",
+        "فهمني", "ساعدني", "ممكن", "ايه ده", "ليه", "ازاي", "؟", "?"
+      ];
+      const isGreetingOrChat = chatKeywords.some(kw => p.includes(kw));
+      const addIntentKeywords = ["حط", "ضيف", "أضف", "اضف", "سجل", "اعمل جدول", "عندي", "ورايا", "عايز اعمل", "هعمل", "مذاكرة", "تمرين", "جيم", "شغل", "ميتنج", "اجتماع", "قراءة", "مشوار", "دكتور", "امتحان", "كورس"];
+      const hasAddIntent = addIntentKeywords.some(kw => p.includes(kw)) || hasExplicitDay;
+
+      if (isGreetingOrChat && !hasAddIntent) {
+        if (p.includes("شكرا") || p.includes("تسلم") || p.includes("حبيبي")) {
+          return `العفو يا بطل! في الخدمة دايماً، قولي تحب تضيف إيه لجدولك النهاردة؟ 💪🔥`;
+        }
+        if (p.includes("بتعمل ايه") || p.includes("تعمل ايه") || p.includes("فهمني") || p.includes("ساعدني")) {
+          return `أنا بساعدك ترتب جدولك! قولي مثلاً: <b>"ضيف مذاكرة يوم الأحد الساعة 5"</b> أو <b>"عندي جيم النهاردة"</b> وهضيفها فوراً! ⚡`;
+        }
+        return `الحمد لله زي الفل يا بطل! 😊 جاهز نرتب جدولك ونكسب نجوم النهاردة؟ قولي تحب تضيف مهمة إيه! 🚀`;
+      }
+
+      if (p.includes("نصيحة") || p.includes("كسلان") || p.includes("شجعني")) {
+        return `يا بطل، الالتزام هو سر النجاح! قفل مهمة واحدة دلوقتي وخد نجمة اليوم، واطلع الأول في لوحة المتصدرين! 💪⚡`;
+      }
+
+      if (!hasAddIntent && p.split(/\s+/).length <= 3) {
+        return `فهمتك يا غالي! 😊 لو عايزني أضيف <b>"${escapeHtml(p)}"</b> كمهمة في جدولك قولي مثلاً: <b>"ضيف ${escapeHtml(p)} النهاردة"</b>!`;
+      }
+
+      let extractedTime = "";
+      const timeMatch = p.match(/(\d{1,2})(?::(\d{2}))?\s*(صباحا|مساء|م|ص|العصر|الظهر|المغرب|العشاء)?/);
+      if (timeMatch) {
+        let h = parseInt(timeMatch[1]);
+        const m = timeMatch[2] || "00";
+        const period = timeMatch[3] || "";
+        if ((period.includes("مساء") || period.includes("م") || period.includes("المغرب") || period.includes("العشاء") || period.includes("العصر")) && h < 12) {
+          h += 12;
+        }
+        extractedTime = `${h.toString().padStart(2, '0')}:${m}`;
+      }
+
+      let cleanTask = p
+        .replace(/حطلي|حط|ضيفلي|ضيف|أضف|اضف|سجل|عندي|ورايا|مهمة|يوم|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|النهاردة|بكرة|الساعة|عايز|اريد/g, '')
+        .trim();
+      
+      if (!cleanTask || cleanTask.length < 2) cleanTask = p;
+
+      if (!userSchedule[matchedDay]) userSchedule[matchedDay] = [];
+      userSchedule[matchedDay].push({
+        id: Date.now(),
+        text: cleanTask,
+        time: extractedTime || "",
+        done: false
+      });
+
+      await saveUserDataToFirestore();
+
+      return `🔥 <b>تم تنظيم المهمة وإضافتها بنجاح!</b><br>
+              📌 المهمة: <b>${escapeHtml(cleanTask)}</b><br>
+              📅 في جدول: <b>${matchedDay}</b> ${extractedTime ? `(الساعة ${extractedTime})` : ''}<br>
+              عاش يا وحش، المهمة اتسجلت في جدولك دلوقتي! 🚀`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
+    }
+  </script>
+
+  <script>
+    function toggleDarkTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', current);
+      localStorage.setItem('neo_theme', current);
+      updateThemeBtn();
+    }
+
+    function updateThemeBtn() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️ لايت' : '🌙 دارك';
+    }
+
+    const savedTheme = localStorage.getItem('neo_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeBtn();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.getElementById('pwaInstallBtn');
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+
+    window.triggerPwaInstall = async function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') document.getElementById('pwaInstallBtn').style.display = 'none';
+        deferredPrompt = null;
+      } else {
+        alert("لتثبيت التطبيق على الموبايل: افتح المتصفح واضغط على خيارات (⋮) ثم 'إضافة إلى الشاشة الرئيسية (Add to Home screen)' 📲");
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

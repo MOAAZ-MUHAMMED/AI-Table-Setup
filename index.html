@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول — تطبيق جدول المهام</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .hero-title-box {
+      background: var(--c-card-bg);
+      border: var(--border-width) solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-hard);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .hero-title-box h1 {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--c-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .tab-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-switch button {
+      flex: 1;
+      padding: 12px;
+      border: 3px solid #000;
+      border-radius: var(--border-radius-sm);
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      background: var(--c-card-bg);
+      color: var(--c-text);
+      box-shadow: 3px 3px 0px #000;
+      transition: all 0.15s;
+    }
+
+    .tab-switch button.active {
+      background: var(--c-yellow);
+      color: #000;
+      box-shadow: 1px 1px 0px #000;
+      transform: translate(2px, 2px);
+    }
+
+    .login-form-card {
+      background: var(--c-card-bg);
+      border: var(--border-width) solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-hard-lg);
+      padding: 28px 22px;
+    }
+
+    .error-banner {
+      background: var(--c-pink);
+      color: #fff;
+      border: 2.5px solid #000;
+      border-radius: var(--border-radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: none;
+      box-shadow: 3px 3px 0px #000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <a href="home.html" class="neo-btn neo-btn-white" style="padding:6px 14px; font-size:13px;">
+        🏠 الواجهة الرئيسية
+      </a>
+      <button class="neo-btn neo-btn-white" id="themeBtn" style="padding:6px 12px; font-size:13px;" onclick="toggleDark()">
+        🌙 دارك مود
+      </button>
+    </div>
+
+    <div class="hero-header">
+      <div class="hero-title-box">
+        <h1>جدول المهام 📅</h1>
+        <div class="neo-tag-label" style="background:var(--c-yellow-light); margin-top:6px;">
+          سجّل باسمك وابدأ تحدي الأسبوع 🚀
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-card">
+
+      <div class="tab-switch">
+        <button class="active" id="loginTabBtn" onclick="toggleAuthTab('login')">تسجيل الدخول</button>
+        <button id="registerTabBtn" onclick="toggleAuthTab('register')">إنشاء حساب جديد</button>
+      </div>
+
+      <div class="error-banner" id="errorMsg"></div>
+
+      <!-- تسجيل الدخول -->
+      <div id="loginForm">
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:13px; font-weight:900; margin-bottom:6px;">اسم المستخدم 👤</label>
+          <input type="text" class="neo-input" id="loginUsername" placeholder="اكتب اسمك المسجل به" />
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <label style="display:block; font-size:13px; font-weight:900; margin-bottom:6px;">كلمة المرور 🔒</label>
+          <input type="password" class="neo-input" id="loginPassword" placeholder="••••••••" />
+        </div>
+
+        <button class="neo-btn neo-btn-yellow" style="width:100%; padding:14px; font-size:17px;" id="loginSubmitBtn" onclick="executeLogin()">
+          دخول الآن 🚀
+        </button>
+      </div>
+
+      <!-- إنشاء حساب -->
+      <div id="registerForm" style="display:none;">
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:13px; font-weight:900; margin-bottom:6px;">اسمك الحقيقي (ليظهر في لوحة الصدارة) 👤</label>
+          <input type="text" class="neo-input" id="regUsername" placeholder="مثلاً: معاذ أو عمر" />
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <label style="display:block; font-size:13px; font-weight:900; margin-bottom:6px;">كلمة المرور (6 أحرف أو أرقام على الأقل) 🔒</label>
+          <input type="password" class="neo-input" id="regPassword" placeholder="••••••••" />
+        </div>
+
+        <button class="neo-btn neo-btn-purple" style="width:100%; padding:14px; font-size:17px;" id="regSubmitBtn" onclick="executeRegister()">
+          إنشاء الحساب والبدء ✨
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCbP4ldr32lsfJYoRPn6RyQerFMAM8b88w",
+      authDomain: "ai-table-setup.firebaseapp.com",
+      projectId: "ai-table-setup",
+      storageBucket: "ai-table-setup.firebasestorage.app",
+      messagingSenderId: "677085969784",
+      appId: "1:677085969784:web:d34387e57ebe6bdfc45c8d",
+      measurementId: "G-5R5N5PH2DR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function usernameToVirtualEmail(name) {
+      const clean = encodeURIComponent(name.trim().toLowerCase()).replace(/%/g, 'x');
+      return `user_${clean}@neotable.local`;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      const justLoggedOut = sessionStorage.getItem('logged_out');
+      if (user && !justLoggedOut) {
+        window.location.href = "schedule.html";
+      }
+    });
+
+    window.executeLogin = async function() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (!username || !pass) {
+        showError("من فضلك اكتب اسم المستخدم وكلمة المرور!");
+        return;
+      }
+
+      sessionStorage.removeItem('logged_out');
+      btn.textContent = "جاري الدخول... ⏳";
+      btn.disabled = true;
+
+      const virtualEmail = usernameToVirtualEmail(username);
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, virtualEmail, pass);
+        // حفظ الاسم الحقيقي
+        localStorage.setItem('logged_username', username);
+        window.location.href = "schedule.html";
+      } catch (err) {
+        btn.textContent = "دخول الآن 🚀";
+        btn.disabled = false;
+        showError(getReadableError(err.code));
+      }
+    };
+
+    window.executeRegister = async function() {
+      const username = document.getElementById('regUsername').value.trim();
+      const pass = document.getElementById('regPassword').value;
+      const btn = document.getElementById('regSubmitBtn');
+
+      if (!username || !pass) {
+        showError("يرجى كتابة الاسم وكلمة المرور!");
+        return;
+      }
+
+      if (pass.length < 6) {
+        showError("كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل!");
+        return;
+      }
+
+      sessionStorage.removeItem('logged_out');
+      btn.textContent = "جاري إنشاء الحساب وتثبيت الاسم... ⏳";
+      btn.disabled = true;
+
+      const virtualEmail = usernameToVirtualEmail(username);
+
+      try {
+        const res = await createUserWithEmailAndPassword(auth, virtualEmail, pass);
+        // تحديث الاسم فوراً في Auth
+        await updateProfile(res.user, { displayName: username });
+        localStorage.setItem('logged_username', username);
+
+        // كتابة الاسم الحقيقي في Firestore مباشرة
+        await setDoc(doc(db, 'users', res.user.uid), {
+          displayName: username,
+          totalTasks: 0,
+          completedTasks: 0,
+          rate: 0,
+          xp: 50,
+          streak: 1,
+          schedule: {
+            'السبت': [], 'الأحد': [], 'الاثنين': [],
+            'الثلاثاء': [], 'الأربعاء': [], 'الخميس': [], 'الجمعة': []
+          },
+          createdAt: new Date().toISOString()
+        });
+
+        window.location.href = "schedule.html";
+      } catch (err) {
+        btn.textContent = "إنشاء الحساب والبدء ✨";
+        btn.disabled = false;
+        showError(getReadableError(err.code));
+      }
+    };
+
+    function getReadableError(code) {
+      switch(code) {
+        case 'auth/user-not-found': return 'لا يوجد حساب بهذا الاسم، اضغط على إنشاء حساب جديد أولاً';
+        case 'auth/wrong-password': return 'كلمة المرور غير صحيحة';
+        case 'auth/invalid-credential': return 'بيانات الدخول غير صحيحة، تأكد من الاسم وكلمة المرور';
+        case 'auth/email-already-in-use': return 'هذا الاسم مسجل بالفعل، يمكنك تسجيل الدخول به مباشرة';
+        case 'auth/weak-password': return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+        default: return 'حدث خطأ، يرجى المحاولة مرة أخرى';
+      }
+    }
+  </script>
+
+  <script>
+    function toggleAuthTab(type) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const loginBtn = document.getElementById('loginTabBtn');
+      const regBtn = document.getElementById('registerTabBtn');
+      const err = document.getElementById('errorMsg');
+      err.style.display = 'none';
+
+      if (type === 'login') {
+        loginForm.style.display = 'block';
+        regForm.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        loginForm.style.display = 'none';
+        regForm.style.display = 'block';
+        loginBtn.classList.remove('active');
+        regBtn.classList.add('active');
+      }
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('errorMsg');
+      b.textContent = '⚠️ ' + msg;
+      b.style.display = 'block';
+    }
+
+    function toggleDark() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', current);
+      localStorage.setItem('neo_theme', current);
+      document.getElementById('themeBtn').textContent = current === 'dark' ? '☀️ لايت مود' : '🌙 دارك مود';
+    }
+
+    const savedTheme = localStorage.getItem('neo_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️ لايت مود' : '🌙 دارك مود';
+  </script>
+</body>
+</html>
